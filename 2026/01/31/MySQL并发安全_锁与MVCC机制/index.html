@@ -22,12 +22,12 @@
     <meta name="description" content="从计算机科学的视角来看，数据库管理系统本质上是一个维护 ACID 特性的状态机。在单线程模型下，状态转换是确定的。然而，一旦引入并发，系统便陷入了混乱。 InnoDB 存储引擎的并发模块主要目的就是 在并发吞吐量与数据一致性之间寻找平衡。这是一个零和博弈——隔离性越高，并发度就越低。 并发带来的问题当多个事务同时操作同一份数据时，如果没有合适的隔离机制，可能会出现以下三种一致性问题：  脏读：一个">
 <meta property="og:type" content="article">
 <meta property="og:title" content="MySQL并发安全_锁与MVCC机制">
-<meta property="og:url" content="https://gavinmo1.github.io/2026/04/26/MySQL%E5%B9%B6%E5%8F%91%E5%AE%89%E5%85%A8_%E9%94%81%E4%B8%8EMVCC%E6%9C%BA%E5%88%B6/index.html">
+<meta property="og:url" content="https://gavinmo.dpdns.org/2026/01/31/MySQL%E5%B9%B6%E5%8F%91%E5%AE%89%E5%85%A8_%E9%94%81%E4%B8%8EMVCC%E6%9C%BA%E5%88%B6/index.html">
 <meta property="og:site_name" content="开发札记">
 <meta property="og:description" content="从计算机科学的视角来看，数据库管理系统本质上是一个维护 ACID 特性的状态机。在单线程模型下，状态转换是确定的。然而，一旦引入并发，系统便陷入了混乱。 InnoDB 存储引擎的并发模块主要目的就是 在并发吞吐量与数据一致性之间寻找平衡。这是一个零和博弈——隔离性越高，并发度就越低。 并发带来的问题当多个事务同时操作同一份数据时，如果没有合适的隔离机制，可能会出现以下三种一致性问题：  脏读：一个">
 <meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2026-04-26T12:35:33.153Z">
-<meta property="article:modified_time" content="2026-04-26T12:35:33.153Z">
+<meta property="article:published_time" content="2026-01-31T11:11:39.000Z">
+<meta property="article:modified_time" content="2026-11-28T15:29:12.291Z">
 <meta property="article:author" content="Gavin">
 <meta property="article:tag" content="MVCC">
 <meta property="article:tag" content="MySQL">
@@ -78,7 +78,7 @@
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"gavinmo1.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"|","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"gavinmo.dpdns.org","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"|","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -212,7 +212,7 @@
   
 
 <div id="banner" class="banner" parallax=true
-     style="background: url('/img/dream.png') no-repeat center center; background-size: cover;">
+     style="background: url('/img/dream.webp') no-repeat center center; background-size: cover;">
   <div class="full-bg-img">
     <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
       <div class="banner-text text-center fade-in-up">
@@ -229,8 +229,8 @@
     
       <span class="post-meta">
         <i class="iconfont icon-date-fill" aria-hidden="true"></i>
-        <time datetime="2026-04-26 20:35" pubdate>
-          2026年4月26日 晚上
+        <time datetime="2026-01-31 19:11" pubdate>
+          2026年1月31日 晚上
         </time>
       </span>
     
@@ -593,7 +593,7 @@
   <div class="license-box my-3">
     <div class="license-title">
       <div>MySQL并发安全_锁与MVCC机制</div>
-      <div>https://gavinmo1.github.io/2026/04/26/MySQL并发安全_锁与MVCC机制/</div>
+      <div>https://gavinmo.dpdns.org/2026/01/31/MySQL并发安全_锁与MVCC机制/</div>
     </div>
     <div class="license-meta">
       
@@ -605,7 +605,7 @@
       
         <div class="license-meta-item license-meta-date">
           <div>发布于</div>
-          <div>2026年4月26日</div>
+          <div>2026年1月31日</div>
         </div>
       
       
@@ -643,9 +643,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="/2026/04/26/Spring%E4%BA%8B%E5%8A%A1%E4%BC%A0%E6%92%AD%E8%A1%8C%E4%B8%BA%E4%B8%8E%E5%A4%B1%E6%95%88%E5%9C%BA%E6%99%AF/" title="Spring事务传播行为与失效场景">
+                      <a href="/2026/02/12/TCP%E4%B8%8EUDP/" title="TCP与UDP">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">Spring事务传播行为与失效场景</span>
+                        <span class="hidden-mobile">TCP与UDP</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -653,7 +653,7 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="/2026/04/26/MySQL%E9%80%BB%E8%BE%91%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%AD%98%E5%82%A8/" title="MySQL逻辑架构与存储">
+                      <a href="/2026/01/21/MySQL%E9%80%BB%E8%BE%91%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%AD%98%E5%82%A8/" title="MySQL逻辑架构与存储">
                         <span class="hidden-mobile">MySQL逻辑架构与存储</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>

@@ -22,7 +22,7 @@
     <meta name="description" content="在探讨 Redis 的并发模型前，必须明确其所处的物理环境：这是一个 纯内存数据库。 现代 CPU 访问一次一级缓存（L1 Cache）的时间约 1 纳秒，访问一次主存（RAM）的时间约 100 纳秒。而一次同城机房的千兆网络 RTT（往返延迟）大约在 500 微秒（500,000 纳秒）。 这意味着，CPU 计算和内存读写的速度，与网络报文到达网卡的速度之间，存在数千倍的鸿沟。 因此对于 Red">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Redis单线程事件循环IO多路复用架构">
-<meta property="og:url" content="https://gavinmo1.github.io/2025/12/02/Redis%E5%8D%95%E7%BA%BF%E7%A8%8B%E4%BA%8B%E4%BB%B6%E5%BE%AA%E7%8E%AFIO%E5%A4%9A%E8%B7%AF%E5%A4%8D%E7%94%A8%E6%9E%B6%E6%9E%84/index.html">
+<meta property="og:url" content="https://gavinmo.dpdns.org/2025/12/02/Redis%E5%8D%95%E7%BA%BF%E7%A8%8B%E4%BA%8B%E4%BB%B6%E5%BE%AA%E7%8E%AFIO%E5%A4%9A%E8%B7%AF%E5%A4%8D%E7%94%A8%E6%9E%B6%E6%9E%84/index.html">
 <meta property="og:site_name" content="开发札记">
 <meta property="og:description" content="在探讨 Redis 的并发模型前，必须明确其所处的物理环境：这是一个 纯内存数据库。 现代 CPU 访问一次一级缓存（L1 Cache）的时间约 1 纳秒，访问一次主存（RAM）的时间约 100 纳秒。而一次同城机房的千兆网络 RTT（往返延迟）大约在 500 微秒（500,000 纳秒）。 这意味着，CPU 计算和内存读写的速度，与网络报文到达网卡的速度之间，存在数千倍的鸿沟。 因此对于 Red">
 <meta property="og:locale" content="zh_CN">
@@ -78,7 +78,7 @@
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"gavinmo1.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"|","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"gavinmo.dpdns.org","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"|","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -212,7 +212,7 @@
   
 
 <div id="banner" class="banner" parallax=true
-     style="background: url('/img/dream.png') no-repeat center center; background-size: cover;">
+     style="background: url('/img/dream.webp') no-repeat center center; background-size: cover;">
   <div class="full-bg-img">
     <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
       <div class="banner-text text-center fade-in-up">
@@ -395,7 +395,7 @@
   <div class="license-box my-3">
     <div class="license-title">
       <div>Redis单线程事件循环IO多路复用架构</div>
-      <div>https://gavinmo1.github.io/2025/12/02/Redis单线程事件循环IO多路复用架构/</div>
+      <div>https://gavinmo.dpdns.org/2025/12/02/Redis单线程事件循环IO多路复用架构/</div>
     </div>
     <div class="license-meta">
       

@@ -145,6 +145,18 @@ body.dark .post-featured-badge {
   content: "−";
 }
 
+/* 关于页折叠块：Markdown 源码一律顶格写（GitHub 上也要正确渲染），
+   内层内容的视觉缩进改由这里补，保持原来的层级感 */
+.about-guide-inner > *:not(summary) {
+  margin-left: 1.15rem;
+}
+
+@media (max-width: 767px) {
+  .about-guide-inner > *:not(summary) {
+    margin-left: 0.5rem;
+  }
+}
+
 html[data-user-color-scheme="dark"] .about-panel,
 body.dark .about-panel {
   background: linear-gradient(135deg, rgba(143, 177, 255, 0.12), rgba(143, 177, 255, 0.04));
